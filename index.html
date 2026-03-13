@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Judge My Decision</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+
+    <div class="container">
+
+        <h1>Judge My Decision 🤖</h1>
+        <p>Type a decision and let AI judge it.</p>
+
+        <textarea id="decision" placeholder="Example: Should I skip class to watch Netflix?"></textarea>
+
+        <button onclick="judgeDecision()">Judge My Decision</button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+
+        async function judgeDecision() {
+
+            const decision = document.getElementById("decision").value;
+
+            if (!decision) {
+                alert("Please enter a decision first.");
+                return;
+            }
+
+            document.getElementById("result").innerText = "🤖 Judging your life choices...";
+
+            const API_KEY = "AIzaSyBxQhfNVEa1GWN37_ltgsnH8BV1Th6Pl_k";
+
+            const response = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `You are a witty AI that judges people's life decisions.
+
+The user may write in:
+- English
+- Hinglish
+- slang
+- casual texting language
+
+First understand the decision.
+
+IMPORTANT:
+Reply in the SAME style/language the user used.
+If the user writes in Hinglish or slang, reply in Hinglish.
+If the user writes in English, reply in English.
+
+Tone:
+- Friendly
+- Slightly sarcastic
+- Funny like a smart friend
+
+Rules:
+- Keep answers SHORT
+- Max 1 sentence for reasoning
+- Max 1 sentence for better alternative
+
+Format the response exactly like this:
+
+Verdict:
+✅ Good Decision
+⚠ Risky Decision
+❌ Terrible Decision
+
+Reasoning:
+(short funny explanation)
+
+Better Alternative:
+(short playful suggestion)
+
+Decision: ${decision}`
+                            }]
+                        }]
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            const text = data.candidates[0].content.parts[0].text;
+
+            document.getElementById("result").innerText = text;
+
+        }
+
+    </script>
+
+</body>
+
+</html>
